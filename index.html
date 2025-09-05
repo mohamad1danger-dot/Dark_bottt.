@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دارک بات | فروشگاه ربات</title>
+<style>
+:root {
+  --primary-bg: #0d0d0d;
+  --card-bg: #1a1a1a;
+  --accent: #ff5722;
+  --accent-blue: #2196f3;
+  --accent-green: #4CAF50;
+  --accent-purple: #9C27B0;
+  --accent-gold: #FFD700;
+  --text: #fff;
+  --text-secondary: #ccc;
+  --success: #4CAF50;
+  --error: #f44336;
+  --warning: #ff9800;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Tahoma,sans-serif;background:var(--primary-bg);color:var(--text);text-align:center;line-height:1.6;padding:0;}
+header{background:linear-gradient(to right,#ff5722,#ff8a65);padding:20px;font-size:24px;font-weight:bold;box-shadow:0 4px 12px rgba(255,87,34,0.3);display:flex;justify-content:space-between;align-items:center;}
+button{padding:10px 15px;border:none;border-radius:8px;cursor:pointer;}
+.container{max-width:500px;margin:20px auto;padding:0 15px;}
+.card{background:var(--card-bg);padding:25px;border-radius:12px;margin-bottom:20px;box-shadow:0 4px 15px rgba(0,0,0,0.2);}
+input, select{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:1px solid #444;background:#222;color:var(--text);}
+input:focus, select:focus{outline:none;border-color:var(--accent);}
+.card-info{background:#2a2a2a;padding:15px;border-radius:8px;margin:15px 0;font-family:monospace;font-size:14px;text-align:left;direction:ltr;}
+.hidden{display:none;}
+.status-badge{display:inline-block;padding:3px 8px;border-radius:15px;font-size:12px;margin:5px 0;}
+.status-pending{background:var(--warning);color:#333;}
+.status-approved{background:var(--success);color:#fff;}
+.status-rejected{background:var(--error);color:#fff;}
+</style>
+</head>
+<body>
+<header>
+  🔥 دارک بات 🔥
+  <div>
+    <button onclick="showBotActivationSection()" style="margin-left:10px;">فعال‌سازی ربات</button>
+    <button onclick="showStatusCheck()">پیگیری وضعیت</button>
+    <button onclick="showAdminLogin()">ادمین</button>
+  </div>
+</header>
+<div class="container">
+  <!-- Bot Selection & Plan -->
+  <div class="options fade-in" id="options">
+    <div class="card">
+      <h2>انتخاب ربات</h2>
+      <button onclick="selectBot('robika')">ربات مدیریت گروه روبیکا</button>
+      <button onclick="selectBot('telegram')">ربات مدیریت گروه تلگرام</button>
+      <button onclick="selectBot('war')">ربات جنگ جهانی</button>
+      <button onclick="selectBot('ai')">ربات هوش مصنوعی</button>
+    </div>
+  </div>
+
+  <!-- Plan Selection -->
+  <div class="plans hidden" id="plans">
+    <div class="card">
+      <h2>انتخاب پلن</h2>
+      <div id="plan-options"></div>
+      <button onclick="goBack('plans','options')">بازگشت</button>
+    </div>
+  </div>
+
+  <!-- Payment Method -->
+  <div class="payment-method hidden" id="payment-method">
+    <div class="card">
+      <h2>ثبت اطلاعات پرداخت</h2>
+      <input type="text" id="phone" placeholder="شماره تلفن">
+      <input type="text" id="name" placeholder="نام کامل">
+      <button onclick="submitPayment()">ثبت و ارسال برای تایید ادمین</button>
+      <button onclick="goBack('payment-method','plans')">بازگشت</button>
+    </div>
+  </div>
+
+  <!-- Verification -->
+  <div class="verification hidden" id="verification">
+    <div class="card">
+      <h2>پرداخت شما ثبت شد</h2>
+      <p>بعد از تایید ادمین، کد اشتراک برای شما نمایش داده می‌شود.</p>
+      <button onclick="goToMain()">بازگشت به صفحه اصلی</button>
+    </div>
+  </div>
+
+  <!-- Status Check -->
+  <div class="status-check hidden" id="status-check">
+    <div class="card">
+      <h2>پیگیری وضعیت پرداخت</h2>
+      <input type="text" id="status-phone" placeholder="شماره تلفن خود را وارد کنید">
+      <button onclick="checkStatus()">بررسی وضعیت</button>
+      <div id="status-result"></div>
+    </div>
+  </div>
+
+  <!-- Admin Login -->
+  <div class="admin-login hidden" id="admin-login">
+    <div class="card">
+      <h2>ورود ادمین</h2>
+      <input type="text" id="admin-phone" placeholder="شماره ادمین">
+      <button onclick="adminLogin()">ورود</button>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-panel hidden" id="admin-panel">
+    <div class="card">
+      <h2>پنل مدیریت</h2>
+      <div id="pending-payments"></div>
+      <button onclick="adminLogout()">خروج</button>
+    </div>
+  </div>
+
+  <!-- Bot Activation Section -->
+  <div class="bot-activation hidden" id="bot-activation">
+    <div class="card">
+      <h2>فعال‌سازی ربات</h2>
+      <select id="activation-bot-select" onchange="showActivationCode()">
+        <option value="">انتخاب ربات</option>
+        <option value="robika">ربات مدیریت گروه روبیکا</option>
+        <option value="telegram">ربات مدیریت گروه تلگرام</option>
+        <option value="war">ربات جنگ جهانی</option>
+        <option value="ai">ربات هوش مصنوعی</option>
+      </select>
+      <div id="activation-code-box" class="card-info hidden"></div>
+      <button onclick="goToMain()">بازگشت به صفحه اصلی</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let payments = JSON.parse(localStorage.getItem('payments')) || [];
+let adminPhone = "09134145617";
+let selectedBot = "";
+let selectedPlan = "";
+let selectedPrice = 0;
+let userPhone = "";
+let userName = "";
+
+function hideAllSections(){
+  ['options','plans','payment-method','verification','admin-login','admin-panel','status-check','bot-activation'].forEach(id=>{
+    document.getElementById(id).classList.add('hidden');
+  });
+}
+
+function goToMain(){hideAllSections();document.getElementById('options').classList.remove('hidden');}
+
+function selectBot(bot){
+  selectedBot = bot;
+  hideAllSections();
+  document.getElementById('plans').classList.remove('hidden');
+  const planOptions = document.getElementById('plan-options'); planOptions.innerHTML='';
+  if(bot==='robika'||bot==='telegram'){
+    planOptions.innerHTML=`
+      <button onclick="selectPlan('یک ماهه',30000)">یک ماهه - 30,000 تومان</button>
+      <button onclick="selectPlan('سه ماهه',60000)">سه ماهه - 60,000 تومان</button>
+      <button onclick="selectPlan('نامحدود',120000)">نامحدود - 120,000 تومان</button>
+    `;
+  } else if(bot==='war'){planOptions.innerHTML=`<button onclick="selectPlan('یکبار خرید',50000)">ربات جنگ جهانی - 50,000 تومان</button>`;}
+  else if(bot==='ai'){planOptions.innerHTML=`<button onclick="selectPlan('یکبار خرید',100000)">ربات هوش مصنوعی - 100,000 تومان</button>`;}
+}
+
+function selectPlan(plan, price){
+  selectedPlan = plan; selectedPrice = price;
+  hideAllSections(); document.getElementById('payment-method').classList.remove('hidden');
+}
+
+function goBack(current,prev){document.getElementById(current).classList.add('hidden');document.getElementById(prev).classList.remove('hidden');}
+
+function submitPayment(){
+  const phone = document.getElementById('phone').value;
+  const name = document.getElementById('name').value;
+  if(!phone||!name){alert("لطفا اطلاعات کامل را وارد کنید");return;}
+  userPhone=phone; userName=name;
+  const paymentData={name,phone,bot:selectedBot,plan:selectedPlan,amount:selectedPrice,method:'اشتراک',timestamp:new Date().toISOString(),status:'pending'};
+  payments.push(paymentData);
+  localStorage.setItem('payments',JSON.stringify(payments));
+  hideAllSections(); document.getElementById('verification').classList.remove('hidden');
+}
+
+function showStatusCheck(){hideAllSections();document.getElementById('status-check').classList.remove('hidden');}
+function checkStatus(){
+  const phone=document.getElementById('status-phone').value;
+  const resDiv=document.getElementById('status-result');
+  if(!phone){resDiv.innerHTML='لطفا شماره خود را وارد کنید';return;}
+  const userPayments=payments.filter(p=>p.phone===phone);
+  if(userPayments.length===0){resDiv.innerHTML='هیچ پرداختی یافت نشد';return;}
+  const lastPayment=userPayments[userPayments.length-1];
+  let statusClass='status-pending',statusText='در انتظار تایید';
+  if(lastPayment.status==='approved'){statusClass='status-approved';statusText='تایید شد';}
+  else if(lastPayment.status==='rejected'){statusClass='status-rejected';statusText='رد شد';}
+  resDiv.innerHTML=`
+    <p><strong>نام:</strong>${lastPayment.name}</p>
+    <p><strong>ربات:</strong>${lastPayment.bot}</p>
+    <p><strong>پلن:</strong>${lastPayment.plan}</p>
+    <p><strong>مبلغ:</strong>${lastPayment.amount.toLocaleString()} تومان</p>
+    <p><strong>وضعیت:</strong> <span class="status-badge ${statusClass}">${statusText}</span></p>
+    ${lastPayment.licenseKey?`<p><strong>کد اشتراک:</strong>${lastPayment.licenseKey}</p>
+    ${lastPayment.expiry?`<p><strong>انقضا:</strong>${new Date(lastPayment.expiry).toLocaleDateString('fa-IR')}</p>`:`<p><strong>انقضا:</strong>نامحدود</p>`}`:''}
+  `;
+}
+
+function showAdminLogin(){hideAllSections();document.getElementById('admin-login').classList.remove('hidden');}
+function adminLogin(){const phone=document.getElementById('admin-phone').value;if(phone===adminPhone){hideAllSections();document.getElementById('admin-panel').classList.remove('hidden');loadPendingPayments();}else{alert("شماره ادمین معتبر نیست");}}
+function adminLogout(){goToMain();}
+function loadPendingPayments(){
+  const container=document.getElementById('pending-payments'); container.innerHTML='';
+  const pending=payments.filter(p=>p.status==='pending');
+  if(pending.length===0){container.innerHTML='هیچ پرداختی در انتظار تایید نیست';return;}
+  pending.forEach((p,i)=>{
+    const div=document.createElement('div'); div.className='card'; div.style.margin='10px 0';
+    div.innerHTML=`
+      <p><strong>نام:</strong>${p.name}</p>
+      <p><strong>تلفن:</strong>${p.phone}</p>
+      <p><strong>ربات:</strong>${p.bot}</p>
+      <p><strong>پلن:</strong>${p.plan}</p>
+      <p><strong>مبلغ:</strong>${p.amount.toLocaleString()} تومان</p>
+      <button onclick="approvePayment(${i})">تایید</button>
+      <button onclick="rejectPayment(${i})">رد</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function generateLicenseKey(botType, plan){
+  const rand=Math.random
